@@ -1,0 +1,10 @@
+---
+# Database authentication and configuration variables
+db_root_password: ""
+db_nextcloud_user: ""
+db_nextcloud_password: ""
+db_name: ""
+
+# Nextcloud network settings and trusted access locations
+nextcloud_server_ip: ""    # Replace with your VPS public or private IP address
+nextcloud_trusted_domain: "" # Replace with your registered domain name

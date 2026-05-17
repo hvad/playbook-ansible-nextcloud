@@ -1,0 +1,34 @@
+---
+- name: Deploy Nextcloud application, Apache HTTPD, and SSL module from Fedora repositories
+  ansible.builtin.dnf:
+    name:
+      - nextcloud
+      - httpd
+      - mod_ssl
+    state: present
+
+- name: Make sure the Apache HTTP web server service is up and running
+  ansible.builtin.systemd:
+    name: httpd
+    state: started
+    enabled: true
+
+- name: Create an active configuration symlink to enable remote web access
+  ansible.builtin.file:
+    src: /etc/httpd/conf.d/nextcloud-access.conf.avail
+    dest: /etc/httpd/conf.d/z-nextcloud-access.conf
+    state: link
+  notify: Restart httpd
+
+- name: Wait for Nextcloud config.php file to be properly initialized on disk
+  ansible.builtin.wait_for:
+    path: /etc/nextcloud/config.php
+    timeout: 10
+
+- name: Inject the target Server IP and Domain name into Nextcloud trusted_domains configuration array
+  ansible.builtin.lineinfile:
+    path: /etc/nextcloud/config.php
+    regexp: "0 => 'localhost',"
+    line: "    0 => 'localhost',\n    1 => '{{ nextcloud_server_ip }}',\n    2 => '{{ nextcloud_trusted_domain }}',"
+    backrefs: true
+  notify: Restart httpd

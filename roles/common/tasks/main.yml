@@ -1,0 +1,21 @@
+---
+- name: Ensure firewalld package is present on the system
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Make sure the firewalld service is started and enabled at boot
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Open standard HTTP and HTTPS ports permanently in the firewall rule set
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop:
+    - http
+    - https

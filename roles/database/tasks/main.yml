@@ -1,0 +1,39 @@
+---
+- name: Install MariaDB server along with Python MySQL dependencies
+  ansible.builtin.dnf:
+    name:
+      - mariadb-server
+      - python3-PyMySQL  # Required for Ansible mysql_* modules execution
+    state: present
+
+- name: Ensure MariaDB system service is activated and running
+  ansible.builtin.systemd:
+    name: mariadb
+    state: started
+    enabled: true
+
+- name: Secure database and establish the MariaDB administrator root password
+  nested: true
+  community.mysql.mysql_user:
+    name: root
+    password: "{{ db_root_password }}"
+    login_user: root
+    login_password: ""
+    check_implicit_admin: true
+    state: present
+
+- name: Create a dedicated database schema instance for Nextcloud application
+  community.mysql.mysql_db:
+    name: "{{ db_name }}"
+    login_user: root
+    login_password: "{{ db_root_password }}"
+    state: present
+
+- name: Provision the application user account and map full database permissions
+  community.mysql.mysql_user:
+    name: "{{ db_nextcloud_user }}"
+    password: "{{ db_nextcloud_password }}"
+    priv: "{{ db_name }}.*:ALL"
+    login_user: root
+    login_password: "{{ db_root_password }}"
+    state: present
